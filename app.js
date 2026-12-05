@@ -294,14 +294,14 @@ function dupCheck(){
 /* ---------- import ---------- */
 let parsed=[];
 function parsePosts(text){
- const out=[];let ch=null,topic=null,cur=null,tagCh=null;
- const push=()=>{if(cur&&cur.pl&&cur.ua)out.push(cur);cur=null};
+ const out=[];let ch=null,topic=null,cur=null,tagCh=null,pending=null;
+ const push=()=>{if(cur&&cur.pl&&cur.ua)out.push(cur);cur=null;pending=null};
  for(const raw of text.split(/\r?\n/)){
   const l=raw.replace(/\*\*|\|\||__/g,'').trim();if(!l)continue;
   let m=l.match(/Rozdzia[łl]\s*(\d+)\s*[·•:—–-]?\s*(.*)$/i);
   if(m&&!/^#/.test(l)){push();ch=+m[1];topic=m[2].trim()||null;continue}
   if(/^#/.test(l)){const t=l.match(/#rozdzia[łl]_?(\d+)/i);if(t)tagCh=+t[1];continue}
-  m=l.match(/^(?:\d{1,2}️?⃣|\u{1F51F}|\d{1,2}[.)])\s*(.+)$/u);
+  m=l.match(/^(?:(?:\d️?⃣)+|\u{1F51F}|\d{1,3}[.)])\s*(.+)$/u);
   if(m){
    push();let h=m[1].trim(),gram='';
    const pr=h.match(/\[([^\]]+)\]/);if(pr){h=h.replace(pr[0],' ').trim();gram='['+pr[1]+']'}
@@ -309,13 +309,17 @@ function parsePosts(text){
    cur={pl:h.replace(/\s+/g,' '),gram,ua:'',lit:'',ex:'',exUa:'',ch,topic};continue;
   }
   if(!cur)continue;
-  if(/^дослівно\s*:/i.test(l))cur.lit=l.replace(/^дослівно\s*:\s*/i,'');
-  else if(/^=/.test(l))cur.ua=(cur.ua?cur.ua+'; ':'')+l.replace(/^=\s*/,'');
-  else if(/^💬/u.test(l))cur.ex=l.replace(/^💬\s*/u,'');
-  else if(/^(→|->)/.test(l))cur.exUa=l.replace(/^(→|->)\s*/,'');
+  const set=(k,v)=>{if(k==='ua')cur.ua=(cur.ua?cur.ua+'; ':'')+v;else cur[k]=v};
+  let k=null,v=null;
+  if(/^дослівно\s*:/i.test(l)){k='lit';v=l.replace(/^дослівно\s*:\s*/i,'')}
+  else if(/^=/.test(l)){k='ua';v=l.replace(/^=\s*/,'')}
+  else if(/^💬/u.test(l)){k='ex';v=l.replace(/^💬\s*/u,'')}
+  else if(/^(→|->)/.test(l)){k='exUa';v=l.replace(/^(→|->)\s*/,'')}
+  if(k){if(v)set(k,v),pending=null;else pending=k;continue}
+  if(pending){set(pending,l);pending=null}
  }
  push();
- return out.map(w=>{w.ch=w.ch||tagCh||null;w.type=(w.topic&&/слова|słowa/i.test(w.topic))?'word':(w.lit||w.pl.split(' ').length>2?'idiom':'word');return w});
+ return out.map(w=>{w.ch=w.ch||tagCh||null;w.type=w.lit?'idiom':(w.topic&&/слова|słowa/i.test(w.topic))?'word':(w.pl.split(' ').length>2?'idiom':'word');return w});
 }
 function renderPreview(){
  const p=$('#preview');
