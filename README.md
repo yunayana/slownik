@@ -92,27 +92,6 @@ The bot writes posts in this format, and the parser reads the same format from p
 #rozdział2 #słowa #idiomy #B2
 ```
 
-## Run your own copy
-
-1. **Supabase** — create a project and run the two files from `supabase/migrations` in the SQL editor, in order.
-2. **Edge Function** — deploy `supabase/functions/telegram-webhook` with JWT verification **off** (Telegram cannot send a JWT; the function checks its own secret).
-3. **Secrets** — in *Edge Functions → Secrets* add:
-
-   | Name | Value |
-   |---|---|
-   | `TG_BOT_TOKEN` | token from [@BotFather](https://t.me/BotFather) |
-   | `GEMINI_API_KEY` | key from [Google AI Studio](https://aistudio.google.com/apikey) |
-   | `TG_WEBHOOK_SECRET` | any long random string |
-   | `GEMINI_MODEL` | optional, overrides the first model to try |
-
-4. **Telegram** — add the bot as an admin of your channel, then open in a browser:
-   ```
-   https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<PROJECT>.supabase.co/functions/v1/telegram-webhook&secret_token=<TG_WEBHOOK_SECRET>&allowed_updates=["channel_post","edited_channel_post","message","callback_query"]
-   ```
-   Send `/start` to the bot (the first person to do it becomes its owner) and edit any channel post once, so the bot learns the channel.
-5. **Website** — put your project URL and anon key into `SB_URL` and `SB_KEY` at the top of `app.js`, enable GitHub Pages for the repository, and set the Pages address as *Site URL* in *Supabase → Authentication → URL Configuration*.
-6. **First account** — the first user who signs up on the website becomes the admin.
-
 ## Security notes
 
 - The anon key in `app.js` is public by design. Access is controlled by Row Level Security: everyone can read words, only admins can change them, and each user can read and write only their own progress.
