@@ -1,6 +1,6 @@
-# Słownik · Kto czyta, nie błądzi
+# Słownik 
 
-A Polish → Ukrainian vocabulary app for B2 learners, built around the reading textbook *Kto czyta, nie błądzi*.
+A Polish → Ukrainian vocabulary app for B2 learners.
 Words and idioms are collected chapter by chapter in a Telegram channel and show up automatically on the website,
 where every learner practises with flashcards and exams and keeps their own progress.
 
